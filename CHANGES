@@ -44,6 +44,17 @@ $ tmuxp@next load yoursession
 _Notes on the upcoming release will go here._
 <!-- END PLACEHOLDER - ADD NEW CHANGELOG ENTRIES BELOW THIS LINE -->
 
+### Fixes
+
+#### {class}`~tmuxp.workspace.builder.WorkspaceBuilder` raises on early `session` access (#1026)
+
+Reading {attr}`~tmuxp.workspace.builder.WorkspaceBuilder.session` before
+{class}`~tmuxp.workspace.builder.WorkspaceBuilder.build` assigns the
+underlying tmux session now raises
+{exc}`~tmuxp.exc.SessionMissingWorkspaceException`, matching the
+documented behavior of the {attr}`~tmuxp.workspace.builder.WorkspaceBuilder.session`
+property.
+
 ## tmuxp 1.70.1 (2026-06-16)
 
 tmuxp 1.70.1 bumps libtmux to 0.58.1, fixing a pytest 9.1 plugin import failure that broke test collection for projects using tmuxp's or libtmux's fixtures.

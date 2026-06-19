@@ -353,6 +353,11 @@ class WorkspaceBuilder:
 
         Notes
         -----
+        ``_session`` is initialized to ``None`` and assigned later when an
+        existing session is found. Accessing :py:attr:`session` before
+        :py:meth:`build` completes raises
+        :py:exc:`tmuxp.exc.SessionMissingWorkspaceException`.
+
         TODO: Initialize :class:`libtmux.Session` from here, in
         ``self.session``.
         """
@@ -372,6 +377,8 @@ class WorkspaceBuilder:
         self.on_before_script = on_before_script
         self.on_script_output = on_script_output
         self.on_build_event = on_build_event
+
+        self._session: Session | None = None
 
         if self.server is not None and self.session_exists(
             session_name=self.session_config["session_name"],

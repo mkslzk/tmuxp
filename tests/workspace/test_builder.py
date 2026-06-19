@@ -1768,3 +1768,30 @@ def test_builder_logs_window_and_pane_creation(
     assert len(cmd_logs) >= 1
 
     builder.session.kill()
+
+
+def test_session_attr_raises_before_build_when_no_existing_session(
+    server: Server,
+) -> None:
+    """Verify ``builder.session`` raises before ``build()`` runs.
+
+    Accessing ``session`` before ``build()`` completes raises
+    :py:exc:`tmuxp.exc.SessionMissingWorkspaceException`, not
+    :py:exc:`AttributeError`, when the target session does not yet exist.
+
+    Regression test for https://github.com/tmux-python/tmuxp/issues/1026:
+    ``WorkspaceBuilder._session`` must be initialized to ``None`` in
+    ``__init__`` so the property guard sees the unset attribute and
+    raises the intended ``SessionMissingWorkspaceException``.
+    """
+    workspace = ConfigReader._from_file(
+        test_utils.get_workspace_file("workspace/builder/two_pane.yaml"),
+    )
+    workspace["session_name"] = "tmuxp-no-such-session-1026"
+
+    builder = WorkspaceBuilder(session_config=workspace, server=server)
+
+    assert builder._session is None
+
+    with pytest.raises(exc.SessionMissingWorkspaceException):
+        _ = builder.session
